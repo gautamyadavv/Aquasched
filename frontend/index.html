@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AquaSched | Water-Aware Workload Simulator</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brandmark">A</div><div><b>AquaSched</b><small>SIMULATION STUDIO</small></div></div>
+    <div class="nav-label">WORKSPACE</div>
+    <a class="nav active" href="#overview">▦ <span>Overview</span></a>
+    <a class="nav" href="#workloads">▤ <span>Workloads</span></a>
+    <a class="nav" href="#results">◫ <span>Simulation results</span></a>
+    <div class="sidebar-note"><span class="dot"></span> Local simulation engine<br><small>No live data-centre connection</small></div>
+    <div class="side-bottom">AQUASCHED · MINOR PROJECT</div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><div class="eyebrow">WATER-AWARE COMPUTE SCHEDULING</div><h1>Simulation overview</h1><p>Configure workloads, run scheduling policies, and compare estimated resource use.</p></div><div class="status"><span class="dot"></span> Simulator ready</div></header>
+    <section class="metrics" id="overview">
+      <article class="metric"><div class="metric-label">TOTAL WORKLOADS</div><div class="metric-value" id="mJobs">3</div><div class="metric-foot">Configured jobs</div></article>
+      <article class="metric"><div class="metric-label">AQUASCHED WATER</div><div class="metric-value" id="mWater">— <small>L</small></div><div class="metric-foot">Estimated consumption</div></article>
+      <article class="metric"><div class="metric-label">IT ENERGY</div><div class="metric-value" id="mEnergy">— <small>kWh</small></div><div class="metric-foot">Power × execution time</div></article>
+      <article class="metric"><div class="metric-label">DEADLINE VIOLATIONS</div><div class="metric-value" id="mViolations">—</div><div class="metric-foot">AquaSched schedule</div></article>
+    </section>
+
+    <section class="panel" id="workloads">
+      <div class="section-head"><div><div class="eyebrow">01 / INPUT CONFIGURATION</div><h2>Workload configuration</h2><p>Add the jobs that the scheduler needs to place.</p></div><button class="btn secondary" id="addJob">＋ Add workload</button></div>
+      <div class="table-wrap"><table><thead><tr><th>JOB NAME</th><th>TYPE</th><th>ARRIVAL (HOUR)</th><th>DURATION (H)</th><th>POWER (kW)</th><th>PRIORITY</th><th>DEADLINE (H)</th><th></th></tr></thead><tbody id="jobsBody"></tbody></table></div>
+      <div class="config-row">
+        <div class="field"><label>BASE WATER INTENSITY</label><div class="input-unit"><input id="baseIntensity" type="number" min=".01" max="10" step=".01" value="1"><span>L/kWh</span></div><small>Assumed reference value (0.01–10)</small></div>
+        <div class="environment"><div class="field-label">ENVIRONMENT PROFILE</div><div class="env-chips"><span>24 hourly values</span><span>Starts at 2:00 PM</span><span>Repeats daily</span></div><small>Customize temperature and humidity below.</small></div>
+        <button class="btn primary run-btn" id="runBtn">▶ Run simulation</button>
+      </div>
+      <div class="env-editor">
+        <div class="env-editor-head"><div><h3>Environmental conditions</h3><p>Enter temperature and relative humidity for each hour. Hour 0 represents 2:00 PM.</p></div><button class="btn secondary" id="resetEnvironment">↺ Load default profile</button></div>
+        <div class="table-wrap"><table class="env-table"><thead><tr><th>HOUR</th><th>TIME</th><th>TEMPERATURE (°C)</th><th>HUMIDITY (%)</th></tr></thead><tbody id="environmentBody"></tbody></table></div>
+        <small class="helper-note">Allowed ranges: temperature −20 to 60 °C · humidity 0 to 100%. These are user-entered simulation inputs, not live sensor readings.</small>
+      </div>
+      <div id="error" class="error hidden"></div>
+    </section>
+
+    <section class="panel" id="results">
+      <div class="section-head"><div><div class="eyebrow">02 / POLICY COMPARISON</div><h2>Simulation results</h2><p>Compare the FCFS baseline with the AquaSched heuristic.</p></div><div class="last-run" id="runStatus">Waiting for first run</div></div>
+      <div class="comparison-grid">
+        <div class="result-card"><div class="result-title">FCFS <span class="tag neutral">BASELINE</span></div><div class="big-number" id="fcfsWater">— <small>L</small></div><div class="result-sub">Estimated water consumption</div><div class="mini-stats"><div><b id="fcfsEnergy">—</b><small>Energy · kWh</small></div><div><b id="fcfsSpan">—</b><small>Makespan · h</small></div><div><b id="fcfsMiss">—</b><small>Deadline misses</small></div></div></div>
+        <div class="result-card featured"><div class="result-title">AquaSched <span class="tag aqua">WATER-AWARE</span></div><div class="big-number" id="aquaWater">— <small>L</small></div><div class="result-sub">Estimated water consumption</div><div class="mini-stats"><div><b id="aquaEnergy">—</b><small>Energy · kWh</small></div><div><b id="aquaSpan">—</b><small>Makespan · h</small></div><div><b id="aquaMiss">—</b><small>Deadline misses</small></div></div></div>
+      </div>
+      <div class="saving-strip"><div><span class="saving-label">ESTIMATED WATER CHANGE VS FCFS</span><b id="savingValue">—</b></div><p id="savingText">Run the simulation to calculate the difference.</p></div>
+      <div class="analytics-grid">
+        <article class="chart-card"><div class="chart-heading"><div><h3>Water consumption</h3><p>Estimated litres by scheduling policy</p></div><span class="chart-unit">LITRES</span></div><div id="waterChart" class="chart-area empty-chart">Run simulation to generate chart.</div></article>
+        <article class="chart-card"><div class="chart-heading"><div><h3>Environmental profile</h3><p>Temperature and humidity across 24 hours</p></div><span class="chart-unit">24 HOURS</span></div><div id="environmentChart" class="chart-area empty-chart">Run simulation to generate chart.</div></article>
+      </div>
+      <article class="chart-card intensity-card"><div class="chart-heading"><div><h3>Hourly water intensity</h3><p>Estimated cooling-water intensity based on your environment inputs</p></div><span class="chart-unit">L/kWh</span></div><div id="intensityChart" class="chart-area empty-chart">Run simulation to generate chart.</div></article>
+      <div class="section-head subhead"><div><h2>Execution timeline</h2><p>Each block represents one scheduled workload. Time axis starts at 2 PM.</p></div></div>
+      <div class="timeline-legend"><span><i class="legend-dot fcfs-dot"></i> FCFS</span><span><i class="legend-dot aqua-dot"></i> AquaSched</span><span class="muted">One job at a time · no parallel execution</span></div>
+      <div id="timeline" class="timeline empty">Run a simulation to view the schedules.</div>
+      <div class="section-head subhead"><div><h2>Job-level schedule</h2><p>Start, finish, energy, estimated water, and deadline status.</p></div></div>
+      <div class="table-wrap"><table class="result-table"><thead><tr><th>POLICY</th><th>JOB</th><th>START</th><th>FINISH</th><th>ENERGY</th><th>EST. WATER</th><th>DEADLINE</th></tr></thead><tbody id="resultRows"><tr><td colspan="7" class="empty-cell">No results yet.</td></tr></tbody></table></div>
+    </section>
+    <footer>Model note: water intensity coefficients are illustrative assumptions. Results are estimates, not measured water use or a validated cooling model.</footer>
+  </main>
+</div>
+<script src="/script.js"></script>
+</body></html>
